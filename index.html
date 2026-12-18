@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Dashboard</title>
+<style>
+:root{color-scheme:light;--page:#f9f9f9;--card:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--ring:rgba(11,11,11,.10);--accent:#257de0;--rest:#c2c2c2;--wash:rgba(37,125,224,.10);--critical:#dc3c3d;--bolt:#f2a600}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--card:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--ring:rgba(255,255,255,.10);--accent:#338ced;--rest:#5a5a5a;--wash:rgba(51,140,237,.12);--bolt:#fbb315}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:0 auto;padding:20px 16px calc(40px + env(safe-area-inset-bottom));display:grid;gap:16px}
+main>*{min-width:0}
+header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header svg{width:18px;height:22px;fill:var(--bolt);flex:none}
+h1{font-size:18px;margin:0;font-weight:650}
+h2{font-size:16px;margin:0;font-weight:650;text-wrap:balance}
+p{margin:0}.sub{color:var(--ink2);font-size:13px}
+header .sub{margin-left:auto}
+.hero b{display:block;font-size:56px;line-height:1.05;font-weight:650;letter-spacing:-.02em}
+.gain b{font-size:32px;font-weight:650;line-height:1.1;margin-right:10px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:560px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.tile,.card{background:var(--card);border:1px solid var(--ring);border-radius:12px}
+.tile{padding:12px 14px}.tile b{display:block;font-size:24px;font-weight:650;line-height:1.25}
+.card{padding:16px;display:grid;gap:12px;min-width:0}
+.card>*{min-width:0}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+button,select,summary{font:inherit;color:inherit}
+.seg button{min-height:36px;padding:0 12px;border:1px solid var(--ring);background:none;border-radius:18px;font-size:13px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.tabs{position:sticky;top:0;z-index:2;background:var(--page);padding:6px 0;gap:8px}.tabs button{flex:1;min-height:40px;font-size:15px;font-weight:600}
+select{width:100%;min-height:44px;padding:0 10px;border:1px solid var(--ring);border-radius:10px;background:var(--card);font-size:16px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bars{display:grid;gap:4px}
+.bar{display:grid;gap:5px;width:100%;text-align:left;border:0;background:none;padding:7px 8px;margin:0 -8px;width:calc(100% + 16px);border-radius:8px;cursor:pointer}
+.bar:hover{background:var(--wash)}.bar .t{font-size:14px;overflow-wrap:anywhere}
+.bar .r{display:flex;align-items:center;gap:8px}.bar i{display:block;height:14px;min-width:2px;border-radius:0 4px 4px 0;background:var(--accent)}
+.bar .v{font-size:14px;font-weight:600;white-space:nowrap}
+.plot{position:relative;touch-action:pan-y}.plot svg{display:block;width:100%;overflow:visible}
+.plot text{fill:var(--ink2);font-size:12px;font-variant-numeric:tabular-nums}.plot .strong{fill:var(--ink);font-weight:600}
+.read{min-height:44px;font-size:14px}.read b{font-weight:650}
+.note{display:flex;gap:8px;font-size:14px}.note span:first-child{color:var(--critical);font-weight:700}
+.next{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14px}.next span:nth-child(odd){color:var(--ink2);white-space:nowrap}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink2)}.key i{display:inline-block;width:16px;height:2px;vertical-align:middle;margin-right:6px}
+details.card{display:block}.scroll{overflow-x:auto;margin-top:8px}table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;width:100%}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal;min-width:170px;padding-left:0}th{font-weight:500;color:var(--ink2)}
+summary{cursor:pointer;min-height:28px;font-weight:650}a{color:inherit}
+#msg{padding:22vh 12px;text-align:center;color:var(--ink2)}
+</style>
+</head>
+<body>
+<main id="app"><p id="msg">Loading…</p></main>
+<script>
+const REPO = 'chxrlieh1/little-dashboard', VERSION = 'c0324f0cd0';
+const NS = 'http://www.w3.org/2000/svg';
+const $ = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) k in e && k !== 'style' ? e[k] = v : e.setAttribute(k, v); e.append(...kids.filter((k) => k != null)); return e; };
+const s = (tag, a = {}, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
+const n = (v) => Math.round(v).toLocaleString('en-GB');
+const big = (v) => v >= 1e6 ? (v / 1e6).toFixed(1).replace('.0', '') + 'M' : v >= 1e4 ? (v / 1e3).toFixed(1).replace('.0', '') + 'K' : n(v);
+const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/London' });
+const clock = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+const msg = (t) => document.getElementById('app').replaceChildren($('p', { id: 'msg' }, t));
+
+// ---- unlock: the key is only ever in the link, never in this repo
+const unhex = (h) => Uint8Array.from(h.match(/../g), (x) => parseInt(x, 16));
+async function unlock(box, key) {
+  const sub = async (label) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(label + key)));
+  const ct = Uint8Array.from(atob(box.ct), (c) => c.charCodeAt(0)), iv = unhex(box.iv);
+  const mk = await crypto.subtle.importKey('raw', await sub('mac'), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+  if (!await crypto.subtle.verify('HMAC', mk, unhex(box.mac), new Uint8Array([...iv, ...ct]))) throw new Error('locked');
+  const ek = await crypto.subtle.importKey('raw', await sub('enc'), 'AES-CBC', false, ['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-CBC', iv }, ek, ct)));
+}
+async function fetchBox() {
+  if (window.BOX) return window.BOX;
+  const t = Date.now();
+  for (const [u, o] of [[`https://api.github.com/repos/${REPO}/contents/data.json?ref=data&t=${t}`, { headers: { Accept: 'application/vnd.github.raw+json' } }], [`https://raw.githubusercontent.com/${REPO}/data/data.json?t=${t}`, {}]]) {
+    try { const r = await fetch(u, { cache: 'no-store', ...o }); if (r.ok) return await r.json(); } catch { /* try the next one */ }
+  }
+  throw new Error('offline');
+}
+
+// ---- charts
+const ticks = (max, k = 4) => { const raw = max / k, p = 10 ** Math.floor(Math.log10(raw || 1)), st = [1, 2, 5, 10].map((m) => m * p).find((x) => x >= raw) || 1; const step = Math.max(st, 1), out = []; for (let v = 0; v < max + step * 0.999; v += step) out.push(v); return out; };
+function frame(box, h, ys, yf, label) {
+  const w = Math.max(260, box.clientWidth), top = 14, bottom = h - 26, left = 8 + Math.max(...ys.map((y) => yf(y).length)) * 7.2, right = w - 10, base = ys[0], hi = ys[ys.length - 1];
+  const svg = s('svg', { viewBox: `0 0 ${w} ${h}`, height: h, role: 'img', 'aria-label': label }), Y = (v) => bottom - (bottom - top) * (v - base) / (hi - base);
+  for (const y of ys) { svg.append(s('line', { x1: left, x2: right, y1: Y(y), y2: Y(y), stroke: `var(--${y !== base ? 'grid' : 'axis'})` })); svg.append(s('text', { x: left - 8, y: Y(y) + 4, 'text-anchor': 'end' }, yf(y))); }
+  return { svg, w, left, right, top, bottom, Y };
+}
+const path = (pts) => pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('');
+function scrub(box, svg, w, count, at, show) {   // pointer or arrow keys move along the x positions
+  let cur = null; box.tabIndex = 0; const go = (i) => { cur = Math.max(0, Math.min(count - 1, i)); show(cur); };
+  const hit = (e) => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * w / r.width; let b = 0; for (let i = 1; i < count; i++) if (Math.abs(at(i) - x) < Math.abs(at(b) - x)) b = i; go(b); };
+  box.onpointermove = hit; box.onpointerdown = hit;
+  box.onkeydown = (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); go(cur == null ? 0 : cur + d); } };
+}
+
+const span = (pts, hours) => { const end = Date.parse(pts.at(-1).t), from = hours ? end - hours * 36e5 : 0, i = pts.findIndex((p) => Date.parse(p.t) >= from); return pts.slice(Math.max(0, i - (i > 0 && Date.parse(pts[i].t) - from > 36e5 ? 1 : 0))); };
+function growthChart(box, read, pts, k, unit) {
+  const t = pts.map((p) => Date.parse(p.t)), a = t[0], z = Math.max(t.at(-1), a + 1), vals = pts.map((p) => p[k]), hi = Math.max(...vals), lo = Math.min(...vals);
+  let ys = ticks(Math.max(hi, 4)); if (lo > hi * 0.6 && hi - lo >= 4) { const st = ticks(hi - lo)[1]; ys = []; for (let v = Math.floor(lo / st) * st; v < hi + st * 0.999; v += st) ys.push(v); }   // zoom in when it would look flat
+  const f = frame(box, 210, ys, big, unit + ' over time'), X = (i) => f.left + (f.right - f.left - 6) * (t[i] - a) / (z - a), p = pts.map((q, i) => [X(i), f.Y(q[k])]);
+  if (!ys[0]) f.svg.append(s('path', { d: path(p) + `L${p.at(-1)[0]} ${f.bottom}L${p[0][0]} ${f.bottom}Z`, fill: 'var(--wash)' }));   // a filled area only makes sense from zero
+  f.svg.append(s('path', { d: path(p), fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+  const short = z - a < 36 * 36e5, lab = (x) => new Date(x).toLocaleString('en-GB', short ? { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' } : { day: 'numeric', month: 'short', timeZone: 'Europe/London' });
+  [0, 0.5, 1].forEach((q) => f.svg.append(s('text', { x: f.left + (f.right - f.left - 6) * q, y: f.bottom + 18, 'text-anchor': ['start', 'middle', 'end'][q * 2] }, lab(a + (z - a) * q))));
+  const cross = s('line', { y1: f.top, y2: f.bottom, stroke: 'var(--axis)', visibility: 'hidden' }), dot = s('circle', { r: 5, fill: 'var(--accent)', stroke: 'var(--card)', 'stroke-width': 2, cx: p.at(-1)[0], cy: p.at(-1)[1] }); f.svg.append(cross, dot);
+  const show = (i) => { cross.setAttribute('x1', p[i][0]); cross.setAttribute('x2', p[i][0]); cross.setAttribute('visibility', 'visible'); dot.setAttribute('cx', p[i][0]); dot.setAttribute('cy', p[i][1]);
+    read.replaceChildren($('b', {}, `${n(pts[i][k])} ${unit.toLowerCase()}`), ` at ${new Date(t[i]).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })}`); };
+  box.replaceChildren(f.svg); scrub(box, f.svg, f.w, p.length, X, show); read.replaceChildren('Slide along the chart for exact numbers.');
+}
+function dailyChart(box, read, data, k, unit) {
+  const rows = data.map((r) => ({ d: r.d, v: r[k] })), f = frame(box, 190, ticks(Math.max(...rows.map((r) => r.v), 4)), big, unit + ' each day'), step = (f.right - f.left) / rows.length, bw = Math.min(24, step - 2), X = (i) => f.left + step * (i + 0.5);
+  const bars = rows.map((r, i) => { const y = f.Y(r.v), x = X(i) - bw / 2, q = Math.min(4, f.bottom - y, bw / 2); const b = s('path', { d: `M${x} ${f.bottom}V${y + q}Q${x} ${y} ${x + q} ${y}H${x + bw - q}Q${x + bw} ${y} ${x + bw} ${y + q}V${f.bottom}Z`, fill: 'var(--accent)' }); f.svg.append(b); return b; });
+  const every = Math.ceil(rows.length / Math.max(2, Math.floor((f.right - f.left) / 64)));
+  rows.forEach((r, i) => { if (i % every === 0) f.svg.append(s('text', { x: X(i), y: f.bottom + 18, 'text-anchor': 'middle' }, new Date(r.d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))); });
+  const show = (i) => { bars.forEach((b, k) => b.setAttribute('opacity', k === i ? 1 : 0.45)); read.replaceChildren($('b', {}, `${n(rows[i].v)} ${unit.toLowerCase()}`), ` on ${day(rows[i].d)}`); };
+  box.replaceChildren(f.svg); scrub(box, f.svg, f.w, rows.length, X, show); box.onpointerleave = () => { bars.forEach((b) => b.removeAttribute('opacity')); }; read.replaceChildren('Tap a day for its number.');
+}
+function raceChart(box, read, eps, sel) {
+  const pts = (e) => [[0, 0], ...Object.entries(e.days).map(([d, v]) => [+d, v]).filter((p) => p[0] <= 7)].sort((a, b) => a[0] - b[0]);
+  const last = Math.max(2, ...eps.map((e) => pts(e).at(-1)[0])), f = frame(box, 210, ticks(Math.max(...eps.flatMap((e) => pts(e).map((p) => p[1])), 4)), big, 'Views by day since posting');
+  const X = (d) => f.left + (f.right - f.left - 14) * d / last;
+  for (let d = 0; d <= last; d++) f.svg.append(s('text', { x: X(d), y: f.bottom + 18, 'text-anchor': 'middle' }, d === 1 ? 'Day 1' : String(d)));
+  for (const e of [...eps.filter((e) => e !== sel), sel]) { const p = pts(e).map(([d, v]) => [X(d), f.Y(v)]), on = e === sel; f.svg.append(s('path', { d: path(p), fill: 'none', stroke: `var(--${on ? 'accent' : 'rest'})`, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' })); if (on) f.svg.append(s('circle', { cx: p.at(-1)[0], cy: p.at(-1)[1], r: 5, fill: 'var(--accent)', stroke: 'var(--card)', 'stroke-width': 2 })); }
+  const cross = s('line', { y1: f.top, y2: f.bottom, stroke: 'var(--axis)', visibility: 'hidden' }); f.svg.append(cross);
+  const show = (i) => { const d = i + 1, got = eps.filter((e) => e.days[d] != null), o = got.filter((e) => e !== sel).map((e) => e.days[d]).sort((a, b) => a - b), med = o.length ? (o[(o.length - 1) >> 1] + o[o.length >> 1]) / 2 : null;
+    cross.setAttribute('x1', X(d)); cross.setAttribute('x2', X(d)); cross.setAttribute('visibility', 'visible');
+    read.replaceChildren($('b', {}, sel.days[d] != null ? `${n(sel.days[d])} views` : 'No count yet'), ` by the morning of day ${d}`, med != null ? `. Typical for the others: ${n(med)}` : ''); };
+  box.replaceChildren(f.svg); scrub(box, f.svg, f.w, last, (i) => X(i + 1), show); const l = pts(sel).at(-1)[0]; if (l) show(l - 1);
+}
+function keepChart(box, read, e) {
+  const hi = Math.max(1, ...e.curve.map((c) => c[1])), f = frame(box, 220, ticks(hi * 100, 4), (v) => v + '%', 'Share of viewers still watching'), X = (r) => f.left + (f.right - f.left) * r, p = e.curve.map(([r, v]) => [X(r), f.Y(v * 100)]);
+  f.svg.append(s('path', { d: path(p) + `L${p.at(-1)[0]} ${f.bottom}L${p[0][0]} ${f.bottom}Z`, fill: 'var(--wash)' }), s('path', { d: path(p), fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+  const st = e.dur > 50 ? 20 : 10; for (let t = 0; t <= e.dur; t += st) f.svg.append(s('text', { x: X(t / e.dur), y: f.bottom + 18, 'text-anchor': 'middle' }, clock(t)));
+  const near = (sec) => e.curve.reduce((b, c, i) => Math.abs(c[0] * e.dur - sec) < Math.abs(e.curve[b][0] * e.dur - sec) ? i : b, 0);
+  if (e.drop) { const i = near(e.drop.at), [x, y] = p[i], end = x > f.right - 90; f.svg.append(s('circle', { cx: x, cy: y, r: 5, fill: 'var(--critical)', stroke: 'var(--card)', 'stroke-width': 2 }), s('text', { x: x + (end ? -10 : 10), y: Math.max(12, y - (end ? 22 : 10)), class: 'strong', 'text-anchor': end ? 'end' : 'start' }, 'Biggest drop')); }
+  const cross = s('line', { y1: f.top, y2: f.bottom, stroke: 'var(--axis)', visibility: 'hidden' }), dot = s('circle', { r: 5, fill: 'var(--accent)', stroke: 'var(--card)', 'stroke-width': 2, visibility: 'hidden' }); f.svg.append(cross, dot);
+  const show = (i) => { const [r, v] = e.curve[i], sec = r * e.dur, line = [...e.lines].reverse().find((l) => l[0] <= sec); for (const [k, a] of [['x1', p[i][0]], ['x2', p[i][0]], ['visibility', 'visible']]) cross.setAttribute(k, a); dot.setAttribute('cx', p[i][0]); dot.setAttribute('cy', p[i][1]); dot.setAttribute('visibility', 'visible');
+    read.replaceChildren($('b', {}, `${Math.round(v * 100)}% watching`), ` at ${clock(sec)}`, line ? `: “${line[1]}”` : ''); };
+  box.replaceChildren(f.svg); scrub(box, f.svg, f.w, p.length, (i) => p[i][0], show);
+  read.replaceChildren('Slide along the chart to see which line was being spoken.');
+}
+
+// ---- page
+const since = (hist, k) => { const p = span(hist, 24); const up = p.length > 1 ? p.at(-1)[k] - p[0][k] : 0; return up > 0 ? `+${n(up)} in 24 hours` : null; };
+function chips(options, start, pickOne, label) {
+  const box = $('div', { className: 'seg' }); box.setAttribute('role', 'group'); box.setAttribute('aria-label', label);
+  const draw = (on) => box.replaceChildren(...options.map(([k, t]) => { const b = $('button', { type: 'button', onclick: () => { draw(k); pickOne(k); } }, t); b.setAttribute('aria-pressed', k === on); return b; })); draw(start); return box;
+}
+const METRICS = { views: ['Views', (e) => e.views, n], d1: ['First morning', (e) => e.days[1], n], pct: ['Watched', (e) => e.pct, (v) => Math.round(v) + '%'], likes: ['Likes per 1,000', (e) => e.views ? 1000 * e.likes / e.views : null, (v) => v.toFixed(0)] };
+const SAY = { views: 'Total views so far. Older episodes have had longer to collect them.', d1: 'Views by 08:45 the next day, so every episode is compared fairly.', pct: 'How much of the video people watch on average. Over 100% means rewatching.', likes: 'Likes for every 1,000 views.' };
+function ytPage(D, root, redraw) {
+  const eps = D.eps, withPct = eps.filter((e) => e.pct != null);
+  let metric = 'views', sel = eps.filter((e) => e.curve).at(-1) || eps.at(-1);
+  const tile = (l, v, x) => $('div', { className: 'tile' }, $('span', { className: 'sub' }, l), $('b', {}, v), x ? $('span', { className: 'sub' }, x) : null);
+  const card = (title, sub, ...k) => $('section', { className: 'card' }, $('div', {}, $('h2', {}, title), sub ? $('p', { className: 'sub' }, sub) : null), ...k);
+  const tot = (k) => eps.reduce((a, e) => a + (e[k] || 0), 0);
+  const kids = [];
+  kids.push($('div', { className: 'hero' }, $('b', {}, n(tot('views'))), $('span', { className: 'sub' }, `views across ${eps.length} episode${eps.length === 1 ? '' : 's'}${since(D.hist, 'views') ? ' · ' + since(D.hist, 'views') : ''}`)),
+    $('div', { className: 'tiles' }, tile('Subscribers', n(D.subs), since(D.hist, 'subs')), tile('Likes', n(tot('likes')), since(D.hist, 'likes')), tile('Comments', n(tot('comments')), since(D.hist, 'comments')), tile('Average watched', withPct.length ? Math.round(withPct.reduce((a, e) => a + e.pct, 0) / withPct.length) + '%' : 'Soon', withPct.length ? null : 'YouTube takes 2–3 days')));
+
+  const KINDS = [['views', 'Views'], ['subs', 'Subscribers'], ['likes', 'Likes'], ['comments', 'Comments']], gBox = $('div', { className: 'plot' }), gRead = $('p', { className: 'read' }), gBig = $('p', { className: 'gain' });
+  let gk = 'views', gh = D.hist.length && Date.parse(D.hist.at(-1).t) - Date.parse(D.hist[0].t) > 48 * 36e5 ? 168 : 0;
+  const drawGrowth = () => { const pts = span(D.hist, gh), unit = KINDS.find((k) => k[0] === gk)[1], up = pts.at(-1)[gk] - pts[0][gk]; gBig.replaceChildren($('b', {}, n(pts.at(-1)[gk])), $('span', { className: 'sub' }, `${up < 0 ? '−' : '+'}${n(Math.abs(up))} ${gh === 24 ? 'in 24 hours' : gh === 168 ? 'in 7 days' : 'since the first episode'}`)); growthChart(gBox, gRead, pts, gk, unit); };
+  if (D.hist.length > 1) { kids.push(card('Growth', null, chips(KINDS, gk, (k) => { gk = k; drawGrowth(); }, 'What to show'), gBig, gBox, gRead, chips([[24, '24 hours'], [168, '7 days'], [0, 'All time']], gh, (h) => { gh = h; drawGrowth(); }, 'Time range'))); redraw.push(drawGrowth); }
+
+  const bars = $('div', { className: 'bars' }), say = $('p', { className: 'sub' }), seg = $('div', { className: 'seg' });
+  const drawBars = () => {
+    const [, get, fmt] = METRICS[metric], list = eps.filter((e) => get(e) != null).sort((a, b) => get(b) - get(a)), hi = Math.max(1, ...list.map(get)); say.textContent = SAY[metric];
+    seg.replaceChildren(...Object.entries(METRICS).map(([k, m]) => { const b = $('button', { type: 'button', onclick: () => { metric = k; drawBars(); } }, m[0]); b.setAttribute('aria-pressed', k === metric); return b; }));
+    bars.replaceChildren(...(list.length ? list.map((e) => { const i = $('i'); i.style.width = `calc((100% - 70px) * ${get(e) / hi})`; return $('button', { type: 'button', className: 'bar', onclick: () => { pick(e); detail.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } }, $('span', { className: 't' }, e.t), $('span', { className: 'r' }, i, $('span', { className: 'v' }, fmt(get(e))))); }) : [$('p', { className: 'sub' }, 'No numbers yet. YouTube releases these 2–3 days after posting.')]));
+  };
+  kids.push(card('Which episodes do best', null, seg, say, bars, $('p', { className: 'sub' }, 'Tap an episode to see it up close below.')));
+
+  const DAILY = [['views', 'Views'], ['subs', 'New subscribers'], ['likes', 'Likes'], ['shares', 'Shares'], ['mins', 'Minutes watched']]; let dk = 'views';
+  const dailyBox = $('div', { className: 'plot' }), dailyRead = $('p', { className: 'read' }, 'Tap a day for its number.');
+  kids.push(card('Day by day', 'Whole channel. YouTube takes 2–3 days to fill these in.', ...(D.daily.length >= 2 ? [chips(DAILY, dk, (k) => { dk = k; drawDaily(); }, 'What to show'), dailyBox, dailyRead] : [$('p', { className: 'sub' }, 'This chart starts once YouTube has released two days of numbers.')])));
+  const drawDaily = () => dailyChart(dailyBox, dailyRead, D.daily, dk, DAILY.find((k) => k[0] === dk)[1]);
+  if (D.daily.length >= 2) redraw.push(drawDaily);
+
+  const picker = $('select', { 'aria-label': 'Episode' }, ...[...eps].reverse().map((e) => $('option', { value: e.id }, e.t))), body = $('div', { style: 'display:grid;gap:24px;min-width:0' });
+  picker.onchange = () => pick(eps.find((e) => e.id === picker.value));
+  const detail = card('Episode close-up', null, picker, body); kids.push(detail);
+  let drawDetail = () => {};
+  function pick(e) {
+    sel = e; picker.value = e.id;
+    const a = $('div', { className: 'plot' }), ar = $('p', { className: 'read' }), b = $('div', { className: 'plot' }), br = $('p', { className: 'read' }), race = eps.some((x) => x.days[2] != null);
+    const elsewhere = [['tt', 'TikTok'], ['ig', 'Instagram']].filter(([k]) => e[k]).map(([k, l]) => e[k].views != null ? `${l} ${n(e[k].views)} views` : `${l} ${n(e[k].likes || 0)} likes`);
+    const facts = [`${n(e.views)} views`, `${n(e.likes)} likes`, `${n(e.comments)} comments`, e.shares != null ? `${n(e.shares)} shares` : null, e.gained != null ? `${n(e.gained)} new subscribers` : null, e.pct != null ? `watched ${Math.round(e.pct)}% (${Math.round(e.sec)} s)` : null, ...elsewhere].filter(Boolean).join(' · ');
+    const key = (c, t) => { const i = $('i'); i.style.background = `var(--${c})`; return $('span', {}, i, t); };
+    body.replaceChildren($('p', { style: 'font-size:14px' }, `Posted ${day(e.posted)}. ${facts}. `, $('a', { href: e.url, target: '_blank', rel: 'noopener noreferrer' }, 'Watch on YouTube')),
+      $('div', { style: 'display:grid;gap:8px;min-width:0' }, $('h2', {}, 'Who keeps watching'), ...(e.curve && e.dur ? [b, br, e.drop ? $('p', { className: 'note' }, $('span', { 'aria-hidden': 'true' }, '▼'), $('span', {}, `Biggest drop: ${Math.round(e.drop.lost * 100)}% of viewers left around ${clock(e.drop.at)}, at “${e.drop.line}”`)) : null] : [$('p', { className: 'sub' }, 'The watch-through chart appears 2–3 days after posting.')])),
+      $('div', { style: 'display:grid;gap:8px;min-width:0' }, $('h2', {}, 'First week against the others'), ...(race ? [$('div', { className: 'key' }, key('accent', 'This episode'), key('rest', 'Other episodes')), a, ar] : [$('p', { className: 'sub' }, 'This starts once an episode has been up for two mornings.')])));
+    drawDetail = () => { if (race) raceChart(a, ar, eps, e); if (e.curve && e.dur) keepChart(b, br, e); }; drawDetail();
+  }
+  if (D.next.length) kids.push(card('Coming up', 'Goes public at 16:00', $('div', { className: 'next' }, ...D.next.flatMap((x) => [$('span', {}, day(x.d)), $('span', {}, x.t)]))));
+  const cols = [['Episode', (e) => e.t], ['Posted', (e) => day(e.posted)], ['Views', (e) => n(e.views)], ['Day 1', (e) => e.days[1] != null ? n(e.days[1]) : '–'], ['Watched', (e) => e.pct != null ? Math.round(e.pct) + '%' : '–'], ['Likes', (e) => n(e.likes)], ['Comments', (e) => n(e.comments)], ['Shares', (e) => e.shares != null ? n(e.shares) : '–'], ['New subs', (e) => e.gained != null ? n(e.gained) : '–'], ['TikTok', (e) => e.tt ? (e.tt.views != null ? n(e.tt.views) : '–') : '–'], ['Instagram', (e) => e.ig ? (e.ig.views != null ? n(e.ig.views) : n(e.ig.likes || 0) + ' ♥') : '–']];
+  kids.push($('details', { className: 'card' }, $('summary', {}, 'All the numbers'), $('div', { className: 'scroll' }, $('table', {}, $('thead', {}, $('tr', {}, ...cols.map((c) => $('th', { scope: 'col' }, c[0])))), $('tbody', {}, ...[...eps].reverse().map((e) => $('tr', {}, ...cols.map((c) => $('td', {}, c[1](e))))))))));
+  root.replaceChildren(...kids); drawBars(); pick(sel); redraw.push(() => drawDetail());
+}
+
+// ---- TikTok / Instagram tabs
+const PLAT = { tt: { name: 'TikTok', watch: 'Watch on TikTok' }, ig: { name: 'Instagram', watch: 'Watch on Instagram' } };
+function platPage(D, k, root, redraw) {
+  const P = PLAT[k], eps = D.eps.filter((e) => e[k]), kids = [];
+  const tile = (l, v, x) => $('div', { className: 'tile' }, $('span', { className: 'sub' }, l), $('b', {}, v), x ? $('span', { className: 'sub' }, x) : null);
+  const card = (title, sub, ...c) => $('section', { className: 'card' }, $('div', {}, $('h2', {}, title), sub ? $('p', { className: 'sub' }, sub) : null), ...c);
+  const v = (e, f) => (e[k] || {})[f], sum = (f) => eps.reduce((a, e) => a + (v(e, f) || 0), 0), has = (f) => eps.some((e) => v(e, f) != null);
+  const hist = (D.phist || []).filter((p) => p[k + '_views'] != null).map((p) => ({ t: p.t, views: p[k + '_views'], likes: p[k + '_likes'] || 0, followers: p[k] || 0 }));
+  const fol = (D.plat || {})[k];
+  if (!eps.length) { root.replaceChildren(card(P.name, `Nothing on ${P.name} yet. Episodes show up here once they're posted and the hourly count has run.`)); return; }
+  kids.push($('div', { className: 'hero' }, $('b', {}, n(sum('views'))), $('span', { className: 'sub' }, `views across ${eps.length} episode${eps.length === 1 ? '' : 's'}${since(hist, 'views') ? ' · ' + since(hist, 'views') : ''}`)));
+  const watch = eps.filter((e) => v(e, 'avg_watch_s') != null);
+  kids.push($('div', { className: 'tiles' }, tile('Followers', fol != null ? n(fol) : '–', since(hist, 'followers')), tile('Likes', n(sum('likes')), since(hist, 'likes')), tile('Comments', n(sum('comments'))),
+    k === 'tt' ? tile('Shares', n(sum('shares'))) : tile('Average watch', watch.length ? (watch.reduce((a, e) => a + v(e, 'avg_watch_s'), 0) / watch.length).toFixed(1) + ' s' : '–')));
+
+  if (hist.length > 1) {
+    const G = [['views', 'Views'], ['followers', 'Followers'], ['likes', 'Likes']], gBox = $('div', { className: 'plot' }), gRead = $('p', { className: 'read' }), gBig = $('p', { className: 'gain' });
+    let gk = 'views', gh = Date.parse(hist.at(-1).t) - Date.parse(hist[0].t) > 48 * 36e5 ? 168 : 0;
+    const draw = () => { const pts = span(hist, gh), up = pts.at(-1)[gk] - pts[0][gk]; gBig.replaceChildren($('b', {}, n(pts.at(-1)[gk])), $('span', { className: 'sub' }, `${up < 0 ? '−' : '+'}${n(Math.abs(up))} ${gh === 24 ? 'in 24 hours' : gh === 168 ? 'in 7 days' : 'since we started counting'}`)); growthChart(gBox, gRead, pts, gk, G.find((g) => g[0] === gk)[1]); };
+    kids.push(card('Growth', null, chips(G, gk, (x) => { gk = x; draw(); }, 'What to show'), gBig, gBox, gRead, chips([[24, '24 hours'], [168, '7 days'], [0, 'All time']], gh, (h) => { gh = h; draw(); }, 'Time range'))); redraw.push(draw);
+  } else kids.push(card('Growth', 'The growth chart starts after a couple of hourly counts.'));
+
+  const M = { views: ['Views', (e) => v(e, 'views'), n], likes: ['Likes per 1,000', (e) => v(e, 'views') ? 1000 * (v(e, 'likes') || 0) / v(e, 'views') : null, (x) => x.toFixed(0)] };
+  if (k === 'tt') M.shares = ['Shares per 1,000', (e) => v(e, 'views') ? 1000 * (v(e, 'shares') || 0) / v(e, 'views') : null, (x) => x.toFixed(1)];
+  if (k === 'ig' && has('avg_watch_s')) M.watch = ['Average watch', (e) => v(e, 'avg_watch_s'), (x) => x.toFixed(1) + ' s'];
+  let metric = 'views'; const bars = $('div', { className: 'bars' }), seg = $('div', { className: 'seg' });
+  const drawBars = () => { const [, get, fmt] = M[metric], list = eps.filter((e) => get(e) != null).sort((a, b) => get(b) - get(a)), hi = Math.max(1, ...list.map(get));
+    seg.replaceChildren(...Object.entries(M).map(([x, m]) => { const b = $('button', { type: 'button', onclick: () => { metric = x; drawBars(); } }, m[0]); b.setAttribute('aria-pressed', x === metric); return b; }));
+    bars.replaceChildren(...(list.length ? list.map((e) => { const i = $('i'); i.style.width = `calc((100% - 70px) * ${get(e) / hi})`; return $('button', { type: 'button', className: 'bar', onclick: () => { pick(e); detail.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, $('span', { className: 't' }, e.t), $('span', { className: 'r' }, i, $('span', { className: 'v' }, fmt(get(e))))); }) : [$('p', { className: 'sub' }, 'No numbers yet.')])); };
+  kids.push(card('Which episodes do best', null, seg, bars, $('p', { className: 'sub' }, 'Tap an episode to see it up close below.')));
+
+  // the same episode on all three platforms
+  const all = [...D.eps].reverse().slice(0, 10), top = Math.max(1, ...all.flatMap((e) => [e.views || 0, (e.tt || {}).views || 0, (e.ig || {}).views || 0]));
+  const row = (label, x, on) => { const i = $('i'); i.style.width = `calc((100% - 150px) * ${(x || 0) / top})`; i.style.background = `var(--${on ? 'accent' : 'rest'})`; return $('span', { className: 'r' }, $('span', { className: 'sub', style: 'width:72px;flex:none' }, label), i, $('span', { className: 'v' }, x != null ? n(x) : '–')); };
+  kids.push(card('Same episode, three platforms', 'Views on each platform. Weak only on YouTube means YouTube held it back; weak everywhere means the episode.',
+    $('div', { className: 'bars' }, ...all.map((e) => $('div', { className: 'bar', style: 'cursor:default' }, $('span', { className: 't' }, e.t), row('YouTube', e.views, false), row('TikTok', (e.tt || {}).views, k === 'tt'), row('Instagram', (e.ig || {}).views, k === 'ig'))))));
+
+  const picker = $('select', { 'aria-label': 'Episode' }, ...[...eps].reverse().map((e) => $('option', { value: e.id }, e.t))), body = $('div', { style: 'display:grid;gap:12px;min-width:0' });
+  const facts = (e) => [v(e, 'views') != null ? `${n(v(e, 'views'))} views` : null, v(e, 'reach') != null ? `${n(v(e, 'reach'))} reached` : null, `${n(v(e, 'likes') || 0)} likes`, `${n(v(e, 'comments') || 0)} comments`,
+    v(e, 'shares') != null ? `${n(v(e, 'shares'))} shares` : null, v(e, 'saves') != null ? `${n(v(e, 'saves'))} saves` : null, v(e, 'avg_watch_s') != null ? `watched ${v(e, 'avg_watch_s').toFixed(1)} s on average` : null].filter(Boolean).join(' · ');
+  function pick(e) { picker.value = e.id; body.replaceChildren($('p', { style: 'font-size:14px' }, v(e, 'posted_at') ? `Posted ${day(v(e, 'posted_at'))}. ` : '', facts(e) + '. ', v(e, 'url') ? $('a', { href: v(e, 'url'), target: '_blank', rel: 'noopener noreferrer' }, P.watch) : null)); }
+  picker.onchange = () => pick(eps.find((e) => e.id === picker.value));
+  const detail = card('Episode close-up', null, picker, body); kids.push(detail);
+
+  const cols = [['Episode', (e) => e.t], ['Posted', (e) => v(e, 'posted_at') ? day(v(e, 'posted_at')) : '–'], ['Views', (e) => v(e, 'views') != null ? n(v(e, 'views')) : '–'], ['Likes', (e) => n(v(e, 'likes') || 0)], ['Comments', (e) => n(v(e, 'comments') || 0)],
+    ...(k === 'tt' ? [['Shares', (e) => v(e, 'shares') != null ? n(v(e, 'shares')) : '–']] : [['Reached', (e) => v(e, 'reach') != null ? n(v(e, 'reach')) : '–'], ['Saves', (e) => v(e, 'saves') != null ? n(v(e, 'saves')) : '–'], ['Avg watch', (e) => v(e, 'avg_watch_s') != null ? v(e, 'avg_watch_s').toFixed(1) + ' s' : '–']])];
+  kids.push($('details', { className: 'card' }, $('summary', {}, 'All the numbers'), $('div', { className: 'scroll' }, $('table', {}, $('thead', {}, $('tr', {}, ...cols.map((c) => $('th', { scope: 'col' }, c[0])))), $('tbody', {}, ...[...eps].reverse().map((e) => $('tr', {}, ...cols.map((c) => $('td', {}, c[1](e))))))))));
+  root.replaceChildren(...kids); drawBars(); pick(eps.at(-1));
+}
+
+function page(D) {
+  document.title = D.channel; const app = document.getElementById('app');
+  const bolt = s('svg', { viewBox: '0 0 18 22', 'aria-hidden': 'true' }); bolt.append(s('path', { d: 'M11 0 0 13h7l-2 9L18 8h-8z' }));
+  const head = $('header', {}, bolt, $('h1', {}, D.channel), $('span', { className: 'sub' }, `Updated ${new Date(D.updated).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })}`));
+  const TABS = [['yt', 'YouTube'], ...[['tt', 'TikTok'], ['ig', 'Instagram']].filter(([k]) => D.eps.some((e) => e[k]) || (D.plat || {})[k] != null)];
+  const root = $('div', { style: 'display:grid;gap:16px;min-width:0' }); let redraw = [], tab = 'yt';
+  try { const t = localStorage.getItem('tab'); if (TABS.some((x) => x[0] === t)) tab = t; } catch { /* private mode */ }
+  const show = (t) => { tab = t; try { localStorage.setItem('tab', t); } catch { /* private mode */ } redraw = []; t === 'yt' ? ytPage(D, root, redraw) : platPage(D, t, root, redraw); redraw.forEach((f) => f()); };
+  const bar = TABS.length > 1 ? chips(TABS, tab, show, 'Platform') : null; if (bar) bar.className = 'seg tabs';
+  app.replaceChildren(head, ...(D.sample ? [$('p', { className: 'sub' }, 'Sample numbers, for testing only.')] : []), bar, root); show(tab);
+  let w = app.clientWidth; new ResizeObserver(() => { if (app.clientWidth && app.clientWidth !== w) { w = app.clientWidth; redraw.forEach((f) => f()); } }).observe(app);   // Telegram opens the page before it has its final width
+}
+(async () => {
+  const href = location.href; let key = (href.match(/[#&?]k=([0-9a-f]{64})/) || [])[1];
+  try { if (key) localStorage.setItem('k', key); else key = localStorage.getItem('k'); } catch { /* private mode */ }
+  if (href.includes('tgWebApp')) { const t = $('script', { src: 'https://telegram.org/js/telegram-web-app.js' }); t.onload = () => { try { Telegram.WebApp.ready(); Telegram.WebApp.expand(); } catch { /* plain browser */ } }; document.head.append(t); }
+  if (!key) return msg('This page is locked. Open it from its private link.');
+  try { const D = await unlock(await fetchBox(), key);
+    // Telegram can keep showing an old saved copy of this page: if the data expects a newer one, fetch that (once)
+    // if the newer address itself got saved with the old page (tapped mid-publish), try once more with a one-off address
+    if (D.page && D.page !== VERSION && !location.search.includes('r=')) return location.replace(`${location.pathname}?v=${D.page}${location.search.includes(D.page) ? '&r=' + Date.now() : ''}${location.hash}`);
+    D.eps.length ? page(D) : msg('Nothing has been posted yet.'); }
+  catch (e) { console.error(e); msg(e.message === 'offline' ? "Couldn't load the numbers. Check your connection and try again." : e.message === 'locked' ? 'This link is out of date. Get a new one from the bot.' : 'Something went wrong showing the numbers.'); }
+})();
+</script>
+</body>
+</html>
